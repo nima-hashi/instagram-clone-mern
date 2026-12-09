@@ -1,0 +1,23 @@
+// Import Express
+const express = require("express");
+
+// Import controller functions
+const { getPosts, createPost, updatePost, deletePost} = require("../controllers/postController");
+
+// Create a router to define post-related routes
+const router = express.Router();
+
+// GET route to retrieve all posts
+router.get("/", getPosts);
+
+// POST route to create a new post
+router.post("/", createPost);
+
+// PUT route to update an existing post
+router.put("/:id", updatePost);
+
+// DELETE route to delete an existing post
+router.delete("/:id", deletePost);
+
+// Export the router so index.js can use it
+module.exports = router;

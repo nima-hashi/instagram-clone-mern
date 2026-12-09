@@ -4,6 +4,9 @@ const express = require("express");
 // Import Mongoose to communicate with MongoDB
 const mongoose = require("mongoose");
 
+// Import post routes
+const postRoutes = require("./routes/postRoutes");
+
 // Load environment variables from our .env file
 require("dotenv").config();
 
@@ -12,6 +15,9 @@ const app = express();
 
 // Allow Express to read JSON data sent in requests
 app.use(express.json());
+
+// Use post routes for requests starting with /api/posts
+app.use("/api/posts", postRoutes);
 
 // Define the port our server will listen on
 const PORT = 5000;
