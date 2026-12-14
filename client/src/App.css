@@ -1,0 +1,38 @@
+/* Remove default browser spacing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Main page layout */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Left sidebar */
+.sidebar {
+  width: 245px;
+  border-right: 1px solid #dbdbdb;
+  padding: 30px 20px;
+}
+
+/* Sidebar navigation items */
+.sidebar p {
+  margin-top: 30px;
+  font-size: 16px;
+}
+
+/* Main feed */
+.feed {
+  flex: 1;
+  padding: 30px;
+}
+
+/* Right sidebar */
+.suggestions {
+  width: 300px;
+  padding: 30px 20px;
+  border-left: 1px solid #dbdbdb;
+}
