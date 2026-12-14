@@ -1,6 +1,9 @@
 
 // Main feed component for Instagram
 
+// Import the CreatePost component
+import CreatePost from './CreatePost'
+
 // Import hooks to manage state and fetch data
 import { useState, useEffect } from 'react'
 
@@ -8,12 +11,17 @@ import { useState, useEffect } from 'react'
 import PostCard from './PostCard'
 
 function Feed() {
+    
+    // Store posts retrieved from our backend
+    const [posts, setPosts] = useState([])
 
-  // Store posts retrieved from our backend
-  const [posts, setPosts] = useState([])
+    // Add a newly created post to the feed
+    const handlePostCreated = (newPost) => {
+    setPosts((previousPosts) => [newPost, ...previousPosts])
+}
 
-  // Fetch posts when the Feed component first loads
-  useEffect(() => {
+    // Fetch posts when the Feed component first loads
+    useEffect(() => {
 
     fetch('http://127.0.0.1:5000/api/posts')
       .then((response) => response.json())
@@ -27,7 +35,10 @@ function Feed() {
   return (
     <main className="feed">
 
+        <CreatePost onPostCreated={handlePostCreated} />
+
       <h2>Home Feed</h2>
+      
 
       {/* Loop through our posts and create a PostCard for each one */}
       {posts.map((post) => (

@@ -5,6 +5,7 @@ import './App.css'
 import Sidebar from './components/Sidebar'
 import Feed from './components/Feed'
 import Suggestions from './components/Suggestions'
+import CreatePost from './components/CreatePost'
 
 function App() {
   return (
@@ -12,6 +13,9 @@ function App() {
 
       {/* Left sidebar */}
       <Sidebar />
+
+      {/* Form for creating new posts */}
+      <CreatePost />
 
       {/* Main feed */}
       <Feed />
