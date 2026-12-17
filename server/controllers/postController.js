@@ -106,5 +106,37 @@ const deletePost = async (req, res) => {
     }
 };
 
+// Controller function to like an existing post
+const likePost = async (req, res) => {
+    try {
+        // Get the post ID from the URL
+        const { id } = req.params;
+
+        // Increase the post's like count by 1
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $inc: { likes: 1 } },
+            { new: true }
+        );
+
+        // Check if the post exists
+        if (!updatedPost) {
+            return res.status(404).json({
+                message: "Post not found"
+            });
+        }
+
+        // Return the updated post
+        res.status(200).json(updatedPost);
+
+    } catch (error) {
+        // Handle errors if liking the post fails
+        res.status(500).json({
+            message: "Failed to like post",
+            error: error.message
+        });
+    }
+};
+
 // Export all controller functions
-module.exports = { getPosts, createPost, updatePost, deletePost };
+module.exports = { getPosts, createPost, updatePost, deletePost, likePost};

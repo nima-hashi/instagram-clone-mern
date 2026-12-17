@@ -15,6 +15,16 @@ function PostCard(props) {
       {/* Display the caption passed from Feed */}
       <p>{props.caption}</p>
 
+      {/* Display the number of likes */}
+      <p>{props.likes} likes</p>
+
+      {/* Like button */}
+      <button onClick={() => {
+      props.onLike(props.id)
+      }}>
+      Like ❤️
+      </button>
+
     </div>
   )
 }
