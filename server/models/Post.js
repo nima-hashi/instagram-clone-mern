@@ -1,3 +1,4 @@
+
 // Import Mongoose to define our database schema
 const mongoose = require("mongoose");
 
@@ -31,7 +32,36 @@ const postSchema = new mongoose.Schema({
     likedBy: {
         type: [String],
         default: []
-    }
+    },
+
+    // Store comments belonging to this post
+    comments: [
+        {
+            // ID of the user who wrote the comment
+            userId: {
+                type: String,
+                required: true
+            },
+
+            // Username displayed beside the comment
+            username: {
+                type: String,
+                required: true
+            },
+
+            // Actual comment text
+            text: {
+                type: String,
+                required: true
+            },
+
+            // Automatically record when the comment is created
+            createdAt: {
+                type: Date,
+                default: Date.now
+            }
+        }
+    ]
 });
 
 // Create a Post model from our schema

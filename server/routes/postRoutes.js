@@ -2,7 +2,7 @@
 const express = require("express");
 
 // Import controller functions
-const { getPosts, createPost, updatePost, deletePost, likePost} = require("../controllers/postController");
+const { getPosts, createPost, updatePost, deletePost, likePost, addComment} = require("../controllers/postController");
 
 // Create a router to define post-related routes
 const router = express.Router();
@@ -15,6 +15,9 @@ router.post("/", createPost);
 
 // PUT route to like an existing post
 router.put("/:id/like", likePost);
+
+// POST route to add a comment to an existing post
+router.post("/:id/comments", addComment);
 
 // PUT route to update an existing post
 router.put("/:id", updatePost);

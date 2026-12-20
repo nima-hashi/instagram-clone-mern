@@ -52,6 +52,45 @@ function Feed() {
         }
     }
 
+    // Handle submitting a new comment
+    const handleAddComment = async (postId, commentText) => {
+        try {
+            // Send the new comment to our backend
+            const response = await fetch(
+                `http://127.0.0.1:5000/api/posts/${postId}/comments`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'nima',
+                        text: commentText
+                    })
+                }
+            )
+
+            // Check whether the backend successfully added the comment
+            if (!response.ok) {
+                throw new Error('Failed to add comment')
+            }
+
+            // Get the updated post returned by the backend
+            const updatedPost = await response.json()
+
+            // Update the post in React state
+            setPosts((previousPosts) =>
+                previousPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            )
+
+        } catch (error) {
+            // Handle errors if the request fails
+            console.error('Error adding comment:', error)
+        }
+    }
+
     // Fetch posts when the Feed component first loads
     useEffect(() => {
         fetch('http://127.0.0.1:5000/api/posts')
@@ -59,6 +98,10 @@ function Feed() {
             .then((data) => {
                 // Store the posts returned by our backend
                 setPosts(data)
+            })
+            .catch((error) => {
+                // Handle errors if fetching posts fails
+                console.error('Error fetching posts:', error)
             })
     }, [])
 
@@ -80,6 +123,8 @@ function Feed() {
                     likes={post.likes}
                     onLike={handleLike}
                     likedBy={post.likedBy}
+                    comments={post.comments}
+                    onAddComment={handleAddComment}
                 />
             ))}
 
@@ -87,4 +132,5 @@ function Feed() {
     )
 }
 
+// Export Feed so App.jsx can use it
 export default Feed
