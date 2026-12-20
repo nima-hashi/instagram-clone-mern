@@ -54,7 +54,7 @@ const updatePost = async (req, res) => {
         const updatedPost = await Post.findByIdAndUpdate(
             id,
             req.body,
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         // Check if the post exists
@@ -107,32 +107,56 @@ const deletePost = async (req, res) => {
 };
 
 // Controller function to like an existing post
+
+// Controller function to like or unlike an existing post
 const likePost = async (req, res) => {
     try {
         // Get the post ID from the URL
         const { id } = req.params;
 
-        // Increase the post's like count by 1
-        const updatedPost = await Post.findByIdAndUpdate(
-            id,
-            { $inc: { likes: 1 } },
-            { new: true }
-        );
+        // Temporary user ID (we'll replace this with authentication later)
+        const userId = "demo-user-1";
+
+        // Find the post in MongoDB
+        const post = await Post.findById(id);
 
         // Check if the post exists
-        if (!updatedPost) {
+        if (!post) {
             return res.status(404).json({
                 message: "Post not found"
             });
         }
 
+        // Check whether this user has already liked the post
+        const alreadyLiked = post.likedBy.includes(userId);
+
+        if (alreadyLiked) {
+            // Remove the user's ID from the likedBy array
+            post.likedBy = post.likedBy.filter(
+                (likedUserId) => likedUserId !== userId
+            );
+
+            // Decrease the like count
+            post.likes -= 1;
+
+        } else {
+            // Add the user's ID to the likedBy array
+            post.likedBy.push(userId);
+
+            // Increase the like count
+            post.likes += 1;
+        }
+
+        // Save the updated post to MongoDB
+        await post.save();
+
         // Return the updated post
-        res.status(200).json(updatedPost);
+        res.status(200).json(post);
 
     } catch (error) {
-        // Handle errors if liking the post fails
+        // Handle errors if liking or unliking fails
         res.status(500).json({
-            message: "Failed to like post",
+            message: "Failed to toggle like",
             error: error.message
         });
     }

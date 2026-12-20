@@ -25,6 +25,12 @@ const postSchema = new mongoose.Schema({
     likes: {
         type: Number,
         default: 0
+    },
+
+    // Store the IDs of users who liked this post
+    likedBy: {
+        type: [String],
+        default: []
     }
 });
 

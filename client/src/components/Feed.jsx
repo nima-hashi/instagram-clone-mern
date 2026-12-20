@@ -79,6 +79,7 @@ function Feed() {
                     caption={post.caption}
                     likes={post.likes}
                     onLike={handleLike}
+                    likedBy={post.likedBy}
                 />
             ))}
 

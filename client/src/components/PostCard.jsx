@@ -3,6 +3,10 @@
 
 // Receive post information through props
 function PostCard(props) {
+
+  // Check whether the current user has liked this post
+  const isLiked = props.likedBy?.includes("demo-user-1")
+
   return (
     <div className="post-card">
 
@@ -18,11 +22,9 @@ function PostCard(props) {
       {/* Display the number of likes */}
       <p>{props.likes} likes</p>
 
-      {/* Like button */}
-      <button onClick={() => {
-      props.onLike(props.id)
-      }}>
-      Like ❤️
+      {/* Like / Unlike button */}
+      <button onClick={() => props.onLike(props.id)}>
+        {isLiked ? "Unlike ❤️" : "Like 🤍"}
       </button>
 
     </div>
