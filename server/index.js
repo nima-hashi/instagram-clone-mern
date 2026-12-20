@@ -10,6 +10,9 @@ const mongoose = require("mongoose");
 // Import post routes
 const postRoutes = require("./routes/postRoutes");
 
+// Import authentication routes
+const authRoutes = require("./routes/authRoutes");
+
 // Load environment variables from our .env file
 require("dotenv").config();
 
@@ -24,6 +27,9 @@ app.use(express.json());
 
 // Use post routes for requests starting with /api/posts
 app.use("/api/posts", postRoutes);
+
+// Use authentication routes for requests starting with /api/auth
+app.use("/api/auth", authRoutes);
 
 // Define the port our server will listen on
 const PORT = 5000;

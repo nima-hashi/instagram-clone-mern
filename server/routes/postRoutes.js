@@ -4,14 +4,17 @@ const express = require("express");
 // Import controller functions
 const { getPosts, createPost, updatePost, deletePost, likePost, addComment} = require("../controllers/postController");
 
+// Import authentication middleware to protect routes
+const protect = require("../middleware/authMiddleware");
+
 // Create a router to define post-related routes
 const router = express.Router();
 
 // GET route to retrieve all posts
 router.get("/", getPosts);
 
-// POST route to create a new post
-router.post("/", createPost);
+// Only authenticated users can create posts
+router.post("/", protect, createPost);
 
 // PUT route to like an existing post
 router.put("/:id/like", likePost);
