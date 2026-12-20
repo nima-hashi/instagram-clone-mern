@@ -1,12 +1,9 @@
 
- // Import useState to store form input values
+// Import useState to store form input values
 import { useState } from 'react'
 
 // Component for creating a new Instagram post
 function CreatePost({ onPostCreated }) {
-
-  // Store the username entered by the user
-  const [username, setUsername] = useState('')
 
   // Store the image URL entered by the user
   const [imageUrl, setImageUrl] = useState('')
@@ -20,19 +17,29 @@ function CreatePost({ onPostCreated }) {
     // Prevent the browser from refreshing the page
     event.preventDefault()
 
+    // Retrieve the logged-in user's JWT token
+    const token = localStorage.getItem('token')
+
+    // Make sure the user is logged in
+    if (!token) {
+      console.error('Please log in before creating a post')
+      return
+    }
+
     try {
       // Send the new post information to our backend
       const response = await fetch('http://127.0.0.1:5000/api/posts', {
         method: 'POST',
 
-        // Tell the backend we are sending JSON data
+        // Tell the backend we are sending JSON and include our JWT
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
 
-        // Convert our JavaScript object into JSON
+        // Send only the image URL and caption
+        // The backend gets the username from the authenticated user
         body: JSON.stringify({
-          username,
           imageUrl,
           caption
         })
@@ -50,9 +57,8 @@ function CreatePost({ onPostCreated }) {
       onPostCreated(data)
 
       // Clear the form after successfully creating a post
-        setUsername('')
-        setImageUrl('')
-        setCaption('')
+      setImageUrl('')
+      setCaption('')
 
     } catch (error) {
       // Handle errors if the request fails
@@ -66,14 +72,6 @@ function CreatePost({ onPostCreated }) {
 
       {/* Form for collecting post information */}
       <form onSubmit={handleSubmit}>
-
-        {/* Username input */}
-        <input
-          type="text"
-          placeholder="Your username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-        />
 
         {/* Image URL input */}
         <input

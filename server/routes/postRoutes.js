@@ -16,17 +16,17 @@ router.get("/", getPosts);
 // Only authenticated users can create posts
 router.post("/", protect, createPost);
 
-// PUT route to like an existing post
-router.put("/:id/like", likePost);
+// PUT route to like an existing post (login required)
+router.put("/:id/like", protect, likePost);
 
-// POST route to add a comment to an existing post
-router.post("/:id/comments", addComment);
+// POST route to add a comment (login required)
+router.post("/:id/comments", protect, addComment);
 
-// PUT route to update an existing post
-router.put("/:id", updatePost);
+// PUT route to update an existing post (login required)
+router.put("/:id", protect, updatePost);
 
-// DELETE route to delete an existing post
-router.delete("/:id", deletePost);
+// DELETE route to delete an existing post (login required)
+router.delete("/:id", protect, deletePost);
 
 // Export the router so index.js can use it
 module.exports = router;

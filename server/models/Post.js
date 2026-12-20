@@ -1,13 +1,23 @@
 
-// Import Mongoose to define our database schema
+// Import Mongoose to define our post schema
 const mongoose = require("mongoose");
 
 // Define the structure of an Instagram post
 const postSchema = new mongoose.Schema({
+
     // Username of the person who created the post
     username: {
         type: String,
         required: true
+    },
+
+    // Store the ID of the user who created this post
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: function () {
+            return this.isNew;
+        }
     },
 
     // Text caption accompanying the post
@@ -16,7 +26,7 @@ const postSchema = new mongoose.Schema({
         required: true
     },
 
-    // URL pointing to the post's image
+    // URL pointing to the post image
     imageUrl: {
         type: String,
         required: true
@@ -28,7 +38,7 @@ const postSchema = new mongoose.Schema({
         default: 0
     },
 
-    // Store the IDs of users who liked this post
+    // Store IDs of users who liked this post
     likedBy: {
         type: [String],
         default: []
@@ -43,29 +53,30 @@ const postSchema = new mongoose.Schema({
                 required: true
             },
 
-            // Username displayed beside the comment
+            // Username of the person who commented
             username: {
                 type: String,
                 required: true
             },
 
-            // Actual comment text
+            // Text of the comment
             text: {
                 type: String,
                 required: true
             },
 
-            // Automatically record when the comment is created
+            // Date and time the comment was created
             createdAt: {
                 type: Date,
                 default: Date.now
             }
         }
     ]
-});
+
+}, { timestamps: true });
 
 // Create a Post model from our schema
 const Post = mongoose.model("Post", postSchema);
 
-// Export the model so controllers can use it
+// Export the Post model so controllers can use it
 module.exports = Post;

@@ -1,34 +1,51 @@
 
-// Import the Post model to interact with MongoDB
+// Import the Post model to interact with posts in MongoDB
 const Post = require("../models/Post");
 
-// Controller function to retrieve all posts
+// Import the User model to retrieve user information
+const User = require("../models/User");
+
+// Get all posts
 const getPosts = async (req, res) => {
     try {
-        // Find all posts in the MongoDB collection
+        // Retrieve all posts from MongoDB
         const posts = await Post.find();
 
-        // Send the retrieved posts back as JSON
+        // Return the posts
         res.status(200).json(posts);
 
     } catch (error) {
-        // Handle errors if retrieving posts fails
+        // Handle errors when retrieving posts
         res.status(500).json({
-            message: "Failed to retrieve posts",
+            message: "Error retrieving posts",
             error: error.message
         });
     }
 };
 
-// Controller function to create a new post
+// Create a new post
 const createPost = async (req, res) => {
     try {
-        // Get post information sent by the client
-        const { username, caption, imageUrl } = req.body;
+        // Get the caption and image URL from the request body
+        const { caption, imageUrl } = req.body;
 
-        // Create a new post document in MongoDB
+        // Get the authenticated user's ID from the JWT
+        const userId = req.user.userId;
+
+        // Find the user who is creating the post
+        const user = await User.findById(userId);
+
+        // Check whether the user exists
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Create the post and associate it with its owner
         const newPost = await Post.create({
-            username,
+            username: user.username,
+            userId: user._id,
             caption,
             imageUrl
         });
@@ -37,31 +54,43 @@ const createPost = async (req, res) => {
         res.status(201).json(newPost);
 
     } catch (error) {
-        // Handle errors if creating the post fails
+        // Handle errors during post creation
         res.status(500).json({
-            message: "Failed to create post",
+            message: "Error creating post",
             error: error.message
         });
     }
 };
 
-// Controller function to update an existing post
+// Update an existing post
 const updatePost = async (req, res) => {
     try {
-        // Get the post ID from the URL
-        const { id } = req.params;
+        // Get the authenticated user's ID
+        const userId = req.user.userId;
 
-        // Find the post and update it with the new information
-        const updatedPost = await Post.findByIdAndUpdate(
-            id,
-            req.body,
-            { returnDocument: "after", runValidators: true }
+        // Only find and update a post belonging to this user
+        const updatedPost = await Post.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: userId
+            },
+            {
+                // Only allow the owner to change these fields
+                $set: {
+                    caption: req.body.caption,
+                    imageUrl: req.body.imageUrl
+                }
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
         );
 
-        // Check if the post exists
+        // Check whether the post exists and belongs to this user
         if (!updatedPost) {
             return res.status(404).json({
-                message: "Post not found"
+                message: "Post not found or you do not own this post"
             });
         }
 
@@ -69,115 +98,52 @@ const updatePost = async (req, res) => {
         res.status(200).json(updatedPost);
 
     } catch (error) {
-        // Handle errors if updating the post fails
+        // Handle errors during post update
         res.status(500).json({
-            message: "Failed to update post",
+            message: "Error updating post",
             error: error.message
         });
     }
 };
 
-// Controller function to delete an existing post
+// Delete an existing post
 const deletePost = async (req, res) => {
     try {
-        // Get the post ID from the URL
-        const { id } = req.params;
+        // Get the authenticated user's ID
+        const userId = req.user.userId;
 
-        // Find the post and delete it from MongoDB
-        const deletedPost = await Post.findByIdAndDelete(id);
+        // Only find and delete a post belonging to this user
+        const deletedPost = await Post.findOneAndDelete({
+            _id: req.params.id,
+            userId: userId
+        });
 
-        // Check if the post exists
+        // Check whether the post exists and belongs to this user
         if (!deletedPost) {
             return res.status(404).json({
-                message: "Post not found"
+                message: "Post not found or you do not own this post"
             });
         }
 
-        // Confirm that the post was deleted
+        // Confirm successful deletion
         res.status(200).json({
             message: "Post deleted successfully"
         });
 
     } catch (error) {
-        // Handle errors if deleting the post fails
+        // Handle errors during post deletion
         res.status(500).json({
-            message: "Failed to delete post",
+            message: "Error deleting post",
             error: error.message
         });
     }
 };
 
-// Controller function to like or unlike an existing post
+// Like or unlike a post
 const likePost = async (req, res) => {
     try {
-        // Get the post ID from the URL
-        const { id } = req.params;
-
-        // Temporary user ID until we implement authentication
-        const userId = "demo-user-1";
-
-        // Find the post in MongoDB
-        const post = await Post.findById(id);
-
-        // Check if the post exists
-        if (!post) {
-            return res.status(404).json({
-                message: "Post not found"
-            });
-        }
-
-        // Make sure likedBy exists
-        post.likedBy = post.likedBy || [];
-
-        // Check whether this user has already liked the post
-        const alreadyLiked = post.likedBy.includes(userId);
-
-        if (alreadyLiked) {
-            // Remove the user's ID from the likedBy array
-            post.likedBy = post.likedBy.filter(
-                (likedUserId) => likedUserId !== userId
-            );
-
-            // Decrease the like count
-            post.likes -= 1;
-
-        } else {
-            // Add the user's ID to the likedBy array
-            post.likedBy.push(userId);
-
-            // Increase the like count
-            post.likes += 1;
-        }
-
-        // Save the updated post to MongoDB
-        await post.save();
-
-        // Return the updated post
-        res.status(200).json(post);
-
-    } catch (error) {
-        // Handle errors if liking or unliking fails
-        res.status(500).json({
-            message: "Failed to toggle like",
-            error: error.message
-        });
-    }
-};
-
-// Controller function to add a comment to a post
-const addComment = async (req, res) => {
-    try {
-        // Get the post ID from the URL
-        const { id } = req.params;
-
-        // Get the comment information sent by the frontend
-        const { username, text } = req.body;
-
-        // Temporary user ID until we implement authentication
-        const userId = "demo-user-1";
-
-        // Find the post in MongoDB
-        const post = await Post.findById(id);
+        // Find the post using its ID
+        const post = await Post.findById(req.params.id);
 
         // Check whether the post exists
         if (!post) {
@@ -186,41 +152,103 @@ const addComment = async (req, res) => {
             });
         }
 
-        // Check that the comment information was provided
-        if (
-            typeof username !== "string" ||
-            !username.trim() ||
-            typeof text !== "string" ||
-            !text.trim()
-        ) {
-            return res.status(400).json({
-                message: "Username and comment text are required"
-            });
+        // Get the authenticated user's ID
+        const userId = String(req.user.userId);
+
+        // Check whether this user has already liked the post
+        if (post.likedBy.includes(userId)) {
+
+            // Remove the user's ID to unlike the post
+            post.likedBy = post.likedBy.filter(
+                (id) => id !== userId
+            );
+
+            // Decrease the like count
+            post.likes -= 1;
+
+        } else {
+
+            // Add the user's ID to the likedBy array
+            post.likedBy.push(userId);
+
+            // Increase the like count
+            post.likes += 1;
         }
 
-        // Add the new comment to the post's comments array
-        post.comments.push({
-            userId,
-            username: username.trim(),
-            text: text.trim()
-        });
-
-        // Save the updated post in MongoDB
+        // Save the updated post
         await post.save();
 
-        // Return the updated post, including its comments
-        res.status(201).json(post);
+        // Return the updated post
+        res.status(200).json(post);
 
     } catch (error) {
-        // Handle errors if adding the comment fails
+        // Handle errors during liking
         res.status(500).json({
-            message: "Failed to add comment",
+            message: "Error liking post",
             error: error.message
         });
     }
 };
 
-// Export all controller functions so routes can use them
+// Add a comment to a post
+const addComment = async (req, res) => {
+    try {
+        // Get the comment text from the request body
+        const { text } = req.body;
+
+        // Get the authenticated user's ID
+        const userId = String(req.user.userId);
+
+        // Find the user who is commenting
+        const user = await User.findById(userId);
+
+        // Check whether the user exists
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Find the post receiving the comment
+        const post = await Post.findById(req.params.id);
+
+        // Check whether the post exists
+        if (!post) {
+            return res.status(404).json({
+                message: "Post not found"
+            });
+        }
+
+        // Make sure the comment is not empty
+        if (!text || typeof text !== "string" || !text.trim()) {
+            return res.status(400).json({
+                message: "Comment cannot be empty"
+            });
+        }
+
+        // Add the comment using the authenticated user's information
+        post.comments.push({
+            userId,
+            username: user.username,
+            text: text.trim()
+        });
+
+        // Save the updated post
+        await post.save();
+
+        // Return the updated post
+        res.status(201).json(post);
+
+    } catch (error) {
+        // Handle errors during comment creation
+        res.status(500).json({
+            message: "Error adding comment",
+            error: error.message
+        });
+    }
+};
+
+// Export all controller functions
 module.exports = {
     getPosts,
     createPost,

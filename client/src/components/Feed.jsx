@@ -10,28 +10,37 @@ import { useState, useEffect } from 'react'
 // Import our reusable PostCard component
 import PostCard from './PostCard'
 
-function Feed() {
+function Feed({ user }) {
 
     // Store posts retrieved from our backend
     const [posts, setPosts] = useState([])
+
+    // Get the JWT token stored after login
+    const token = localStorage.getItem('token')
+
+    // Get the logged-in user's ID
+    const currentUserId = user._id || user.id
 
     // Add a newly created post to the feed
     const handlePostCreated = (newPost) => {
         setPosts((previousPosts) => [newPost, ...previousPosts])
     }
 
-    // Handle liking a post
+    // Handle liking or unliking a post
     const handleLike = async (postId) => {
         try {
-            // Send a request to the backend to like this post
+            // Send a request to the backend with the JWT
             const response = await fetch(
                 `http://127.0.0.1:5000/api/posts/${postId}/like`,
                 {
-                    method: 'PUT'
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
                 }
             )
 
-            // Check whether the backend successfully liked the post
+            // Check whether the backend successfully updated the like
             if (!response.ok) {
                 throw new Error('Failed to like post')
             }
@@ -55,16 +64,16 @@ function Feed() {
     // Handle submitting a new comment
     const handleAddComment = async (postId, commentText) => {
         try {
-            // Send the new comment to our backend
+            // Send the new comment to our backend with the JWT
             const response = await fetch(
                 `http://127.0.0.1:5000/api/posts/${postId}/comments`,
                 {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({
-                        username: 'nima',
                         text: commentText
                     })
                 }
@@ -125,6 +134,7 @@ function Feed() {
                     likedBy={post.likedBy}
                     comments={post.comments}
                     onAddComment={handleAddComment}
+                    currentUserId={currentUserId}
                 />
             ))}
 
