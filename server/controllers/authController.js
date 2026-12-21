@@ -28,18 +28,42 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Require a password with at least 8 characters
-        if (password.length < 8) {
+        // Remove extra spaces and normalize the email
+        const normalizedUsername = username.trim();
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Validate username length
+        if (
+            normalizedUsername.length < 3 ||
+            normalizedUsername.length > 30
+        ) {
             return res.status(400).json({
-                message: "Password must be at least 8 characters"
+                message: "Username must be between 3 and 30 characters"
+            });
+        }
+
+        // Validate email format and length
+        if (
+            normalizedEmail.length > 254 ||
+            !/^\S+@\S+\.\S+$/.test(normalizedEmail)
+        ) {
+            return res.status(400).json({
+                message: "Please enter a valid email address"
+            });
+        }
+
+        // Validate password length
+        if (password.length < 8 || password.length > 72) {
+            return res.status(400).json({
+                message: "Password must be between 8 and 72 characters"
             });
         }
 
         // Check whether the username or email already exists
         const existingUser = await User.findOne({
             $or: [
-                { username: username.trim() },
-                { email: email.trim().toLowerCase() }
+                { username: normalizedUsername },
+                { email: normalizedEmail }
             ]
         });
 
@@ -55,8 +79,8 @@ const registerUser = async (req, res) => {
 
         // Create a new user in MongoDB
         const newUser = await User.create({
-            username: username.trim(),
-            email: email.trim().toLowerCase(),
+            username: normalizedUsername,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
@@ -79,9 +103,10 @@ const registerUser = async (req, res) => {
         }
 
         // Handle unexpected registration errors
+        console.error("Registration error:", error);
+
         res.status(500).json({
-            message: "Failed to register user",
-            error: error.message
+            message: "Failed to register user"
         });
     }
 };
@@ -104,7 +129,7 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // Find the user using their email address
+        // Find the user using their normalized email address
         const user = await User.findOne({
             email: email.trim().toLowerCase()
         });
@@ -151,9 +176,10 @@ const loginUser = async (req, res) => {
 
     } catch (error) {
         // Handle unexpected login errors
+        console.error("Login error:", error);
+
         res.status(500).json({
-            message: "Failed to log in",
-            error: error.message
+            message: "Failed to log in"
         });
     }
 };

@@ -1,8 +1,8 @@
 
- // Import Mongoose to define our user schema
+// Import Mongoose to define our user schema
 const mongoose = require("mongoose");
 
-// Define the structure of a user account
+// Define the structure and validation rules for a user account
 const userSchema = new mongoose.Schema({
 
     // Store the user's chosen username
@@ -10,16 +10,20 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        trim: true
+        trim: true,
+        minlength: [3, "Username must be at least 3 characters"],
+        maxlength: [30, "Username cannot exceed 30 characters"]
     },
 
-    // Store the user's email address
+    // Store the user's email
     email: {
         type: String,
         required: true,
         unique: true,
         lowercase: true,
-        trim: true
+        trim: true,
+        maxlength: [254, "Email cannot exceed 254 characters"],
+        match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address"]
     },
 
     // Store the hashed password, never the original password
