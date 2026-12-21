@@ -1,5 +1,4 @@
 
- // Import useState to manage form input values
 import { useState } from 'react'
 
 // Component for handling user registration and login
@@ -17,19 +16,24 @@ function Auth({ onLogin }) {
   // Store the password entered by the user
   const [password, setPassword] = useState('')
 
+  // Store success and error messages
+  const [message, setMessage] = useState('')
+
+  // Track whether a request is processing
+  const [isLoading, setIsLoading] = useState(false)
+
   // Handle user registration
   const handleRegister = async () => {
+    setMessage('')
+    setIsLoading(true)
+
     try {
       // Send registration information to our backend
       const response = await fetch('http://127.0.0.1:5000/api/auth/register', {
         method: 'POST',
-
-        // Tell the backend we are sending JSON
         headers: {
           'Content-Type': 'application/json'
         },
-
-        // Send the registration information
         body: JSON.stringify({
           username,
           email,
@@ -45,8 +49,8 @@ function Auth({ onLogin }) {
         throw new Error(data.message || 'Registration failed')
       }
 
-      // Confirm successful registration
-      alert('Account created successfully! You can now log in.')
+      // Display a success message
+      setMessage('Account created successfully! You can now log in.')
 
       // Switch to the login form
       setIsRegistering(false)
@@ -55,24 +59,27 @@ function Auth({ onLogin }) {
       setPassword('')
 
     } catch (error) {
-      // Display registration errors
-      alert(error.message)
+      // Display the error inside the form
+      setMessage(error.message)
+
+    } finally {
+      // Stop the loading state
+      setIsLoading(false)
     }
   }
 
   // Handle user login
   const handleLogin = async () => {
+    setMessage('')
+    setIsLoading(true)
+
     try {
       // Send login information to our backend
       const response = await fetch('http://127.0.0.1:5000/api/auth/login', {
         method: 'POST',
-
-        // Tell the backend we are sending JSON
         headers: {
           'Content-Type': 'application/json'
         },
-
-        // Send the user's email and password
         body: JSON.stringify({
           email,
           password
@@ -97,14 +104,32 @@ function Auth({ onLogin }) {
       onLogin(data.user)
 
     } catch (error) {
-      // Display login errors
-      alert(error.message)
+      // Display the error inside the form
+      setMessage(error.message)
+
+    } finally {
+      // Stop the loading state
+      setIsLoading(false)
     }
+  }
+
+  // Clear messages when switching between forms
+  const handleFormSwitch = () => {
+    setIsRegistering(!isRegistering)
+    setMessage('')
   }
 
   return (
     <div className="auth">
+
       <h2>{isRegistering ? 'Create an Account' : 'Log In'}</h2>
+
+      {/* Display success or error messages */}
+      {message && (
+        <p className="auth-message" role="status">
+          {message}
+        </p>
+      )}
 
       {/* Show the username field only during registration */}
       {isRegistering && (
@@ -133,8 +158,15 @@ function Auth({ onLogin }) {
       />
 
       {/* Submit button */}
-      <button onClick={isRegistering ? handleRegister : handleLogin}>
-        {isRegistering ? 'Register' : 'Log In'}
+      <button
+        onClick={isRegistering ? handleRegister : handleLogin}
+        disabled={isLoading}
+      >
+        {isLoading
+          ? 'Please wait...'
+          : isRegistering
+            ? 'Register'
+            : 'Log In'}
       </button>
 
       {/* Switch between registration and login */}
@@ -143,10 +175,14 @@ function Auth({ onLogin }) {
           ? 'Already have an account?'
           : "Don't have an account?"}
 
-        <button onClick={() => setIsRegistering(!isRegistering)}>
+        <button
+          onClick={handleFormSwitch}
+          disabled={isLoading}
+        >
           {isRegistering ? 'Log In' : 'Register'}
         </button>
       </p>
+
     </div>
   )
 }

@@ -1,13 +1,17 @@
 
-// Component for displaying an individual Instagram post
-
 import { useState } from 'react'
 
-// Receive post information through props
+// Component for displaying an individual Instagram post
 function PostCard(props) {
 
   // Store the text currently being typed into the comment input
   const [commentText, setCommentText] = useState("")
+
+  // Store the caption being edited
+  const [editedCaption, setEditedCaption] = useState(props.caption)
+
+  // Track whether the post is currently being edited
+  const [isEditing, setIsEditing] = useState(false)
 
   // Check whether the logged-in user has liked this post
   const isLiked = props.likedBy?.includes(props.currentUserId)
@@ -15,64 +19,96 @@ function PostCard(props) {
   return (
     <div className="post-card">
 
-      {/* Display the username passed from Feed */}
-      <h3>{props.username}</h3>
+      <div className="post-header">
+        <h3>{props.username}</h3>
 
-      {/* Display the image passed from Feed */}
-      <img src={props.imageUrl} alt="Instagram post" />
+        {/* Show edit and delete controls only to the post owner */}
+        {props.isOwner && (
+          <div className="post-management">
+            <button onClick={() => setIsEditing(true)}>Edit</button>
+            <button onClick={() => props.onDelete(props.id)}>Delete</button>
+          </div>
+        )}
+      </div>
 
-      {/* Display the caption passed from Feed */}
-      <p>{props.caption}</p>
+      <img
+        className="post-image"
+        src={props.imageUrl}
+        alt="Instagram post"
+      />
 
-      {/* Display the number of likes */}
-      <p>{props.likes} likes</p>
+      <div className="post-actions">
+        <button onClick={() => props.onLike(props.id)}>
+          {isLiked ? "❤️" : "🤍"}
+        </button>
+        <span>{props.likes} likes</span>
+      </div>
 
-      {/* Like / Unlike button */}
-      <button onClick={() => props.onLike(props.id)}>
-        {isLiked ? "Unlike ❤️" : "Like 🤍"}
-      </button>
+      <div className="post-content">
 
-      {/* Display comments belonging to this post */}
+        {/* Display caption or editing form */}
+        {isEditing ? (
+          <div>
+            <input
+              type="text"
+              value={editedCaption}
+              onChange={(event) => setEditedCaption(event.target.value)}
+            />
+
+            <button onClick={async () => {
+              if (!editedCaption.trim()) return
+
+              await props.onEdit(props.id, editedCaption)
+              setIsEditing(false)
+            }}>
+              Save
+            </button>
+
+            <button onClick={() => {
+              setEditedCaption(props.caption)
+              setIsEditing(false)
+            }}>
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <p>
+            <strong>{props.username}</strong> {props.caption}
+          </p>
+        )}
+
+      </div>
+
       <div className="comments">
-
         <h4>Comments</h4>
 
-        {/* Loop through the comments and display each one */}
         {props.comments?.map((comment) => (
           <p key={comment._id}>
             <strong>{comment.username}:</strong> {comment.text}
           </p>
         ))}
 
-        {/* Input for writing a new comment */}
-        <input
-          type="text"
-          placeholder="Add a comment..."
-          value={commentText}
-          onChange={(event) => setCommentText(event.target.value)}
-        />
+        <div className="comment-input">
+          <input
+            type="text"
+            placeholder="Add a comment..."
+            value={commentText}
+            onChange={(event) => setCommentText(event.target.value)}
+          />
 
-        {/* Submit the comment */}
-        <button
-          onClick={async () => {
-            // Prevent submitting an empty comment
+          <button onClick={async () => {
             if (!commentText.trim()) return
 
-            // Ask Feed to save the comment
             await props.onAddComment(props.id, commentText)
-
-            // Clear the input after submitting
             setCommentText("")
-          }}
-        >
-          Post
-        </button>
-
+          }}>
+            Post
+          </button>
+        </div>
       </div>
 
     </div>
   )
 }
 
-// Export PostCard so Feed.jsx can use it
 export default PostCard

@@ -1,5 +1,5 @@
 
- // Import useState to manage the logged-in user
+// Import useState to manage the logged-in user and current page
 import { useState } from 'react'
 
 // Import CSS
@@ -10,6 +10,7 @@ import Sidebar from './components/Sidebar'
 import Feed from './components/Feed'
 import Suggestions from './components/Suggestions'
 import Auth from './components/Auth'
+import Profile from './components/Profile'
 
 function App() {
 
@@ -19,9 +20,13 @@ function App() {
     return savedUser ? JSON.parse(savedUser) : null
   })
 
+  // Track which page the user is viewing
+  const [currentPage, setCurrentPage] = useState('home')
+
   // Handle successful login
   const handleLogin = (loggedInUser) => {
     setUser(loggedInUser)
+    setCurrentPage('home')
   }
 
   // Handle user logout
@@ -32,6 +37,7 @@ function App() {
 
     // Clear the current user
     setUser(null)
+    setCurrentPage('home')
   }
 
   // Show authentication screen if nobody is logged in
@@ -43,19 +49,19 @@ function App() {
   return (
     <div className="app">
 
-      {/* Left sidebar */}
-      <Sidebar />
+      {/* Left sidebar, including logout */}
+      <Sidebar
+        onLogout={handleLogout}
+        onNavigate={setCurrentPage}
+        currentPage={currentPage}
+      />
 
-      {/* Main feed */}
-      <Feed user={user} />
+      {/* Display the selected page */}
+      {currentPage === 'home' && <Feed user={user} />}
+      {currentPage === 'profile' && <Profile user={user} />}
 
       {/* Right sidebar */}
       <Suggestions />
-
-      {/* Logout button */}
-      <button onClick={handleLogout}>
-        Log Out
-      </button>
 
     </div>
   )

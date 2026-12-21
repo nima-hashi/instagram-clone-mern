@@ -1,12 +1,20 @@
-/* Global page styling */
+
+/* Apply consistent sizing to every element */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* Remove default body spacing */
+/* Global page styling */
 body {
   font-family: Arial, sans-serif;
-  background-color: white;
+  background-color: #ffffff;
+  color: #262626;
+}
+
+/* Remove default button and input font differences */
+button,
+input {
+  font-family: inherit;
 }

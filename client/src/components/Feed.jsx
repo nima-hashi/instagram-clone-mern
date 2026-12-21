@@ -1,13 +1,6 @@
 
-// Main feed component for Instagram
-
-// Import the CreatePost component
 import CreatePost from './CreatePost'
-
-// Import hooks to manage state and fetch data
 import { useState, useEffect } from 'react'
-
-// Import our reusable PostCard component
 import PostCard from './PostCard'
 
 function Feed({ user }) {
@@ -15,21 +8,24 @@ function Feed({ user }) {
     // Store posts retrieved from our backend
     const [posts, setPosts] = useState([])
 
+    // Track loading and error states
+    const [isLoading, setIsLoading] = useState(true)
+    const [error, setError] = useState('')
+
     // Get the JWT token stored after login
     const token = localStorage.getItem('token')
 
     // Get the logged-in user's ID
     const currentUserId = user._id || user.id
 
-    // Add a newly created post to the feed
+    // Add a newly created post to the beginning of the feed
     const handlePostCreated = (newPost) => {
         setPosts((previousPosts) => [newPost, ...previousPosts])
     }
 
-    // Handle liking or unliking a post
+    // Like or unlike a post
     const handleLike = async (postId) => {
         try {
-            // Send a request to the backend with the JWT
             const response = await fetch(
                 `http://127.0.0.1:5000/api/posts/${postId}/like`,
                 {
@@ -40,15 +36,12 @@ function Feed({ user }) {
                 }
             )
 
-            // Check whether the backend successfully updated the like
             if (!response.ok) {
                 throw new Error('Failed to like post')
             }
 
-            // Get the updated post returned by the backend
             const updatedPost = await response.json()
 
-            // Update the post in our React state
             setPosts((previousPosts) =>
                 previousPosts.map((post) =>
                     post._id === updatedPost._id ? updatedPost : post
@@ -56,15 +49,13 @@ function Feed({ user }) {
             )
 
         } catch (error) {
-            // Handle errors if the request fails
             console.error('Error liking post:', error)
         }
     }
 
-    // Handle submitting a new comment
+    // Add a comment to a post
     const handleAddComment = async (postId, commentText) => {
         try {
-            // Send the new comment to our backend with the JWT
             const response = await fetch(
                 `http://127.0.0.1:5000/api/posts/${postId}/comments`,
                 {
@@ -73,18 +64,46 @@ function Feed({ user }) {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({
-                        text: commentText
-                    })
+                    body: JSON.stringify({ text: commentText })
                 }
             )
 
-            // Check whether the backend successfully added the comment
             if (!response.ok) {
                 throw new Error('Failed to add comment')
             }
 
-            // Get the updated post returned by the backend
+            const updatedPost = await response.json()
+
+            setPosts((previousPosts) =>
+                previousPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            )
+
+        } catch (error) {
+            console.error('Error adding comment:', error)
+        }
+    }
+
+    // Edit a post caption
+    const handleEdit = async (postId, caption) => {
+        try {
+            const response = await fetch(
+                `http://127.0.0.1:5000/api/posts/${postId}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ caption })
+                }
+            )
+
+            if (!response.ok) {
+                throw new Error('Failed to update post')
+            }
+
             const updatedPost = await response.json()
 
             // Update the post in React state
@@ -95,23 +114,72 @@ function Feed({ user }) {
             )
 
         } catch (error) {
-            // Handle errors if the request fails
-            console.error('Error adding comment:', error)
+            console.error('Error updating post:', error)
+            alert('Could not update post. Please try again.')
         }
     }
 
-    // Fetch posts when the Feed component first loads
+    // Delete a post
+    const handleDelete = async (postId) => {
+
+        // Ask for confirmation before deleting
+        const confirmed = window.confirm('Are you sure you want to delete this post?')
+
+        if (!confirmed) return
+
+        try {
+            const response = await fetch(
+                `http://127.0.0.1:5000/api/posts/${postId}`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            )
+
+            if (!response.ok) {
+                throw new Error('Failed to delete post')
+            }
+
+            // Remove the deleted post from React state
+            setPosts((previousPosts) =>
+                previousPosts.filter((post) => post._id !== postId)
+            )
+
+        } catch (error) {
+            console.error('Error deleting post:', error)
+            alert('Could not delete post. Please try again.')
+        }
+    }
+
+    // Fetch posts when the component loads
     useEffect(() => {
-        fetch('http://127.0.0.1:5000/api/posts')
-            .then((response) => response.json())
-            .then((data) => {
-                // Store the posts returned by our backend
+
+        const fetchPosts = async () => {
+            try {
+                setIsLoading(true)
+                setError('')
+
+                const response = await fetch('http://127.0.0.1:5000/api/posts')
+
+                if (!response.ok) {
+                    throw new Error('Failed to load posts')
+                }
+
+                const data = await response.json()
                 setPosts(data)
-            })
-            .catch((error) => {
-                // Handle errors if fetching posts fails
-                console.error('Error fetching posts:', error)
-            })
+
+            } catch (error) {
+                setError(error.message)
+
+            } finally {
+                setIsLoading(false)
+            }
+        }
+
+        fetchPosts()
+
     }, [])
 
     return (
@@ -121,8 +189,15 @@ function Feed({ user }) {
 
             <h2>Home Feed</h2>
 
-            {/* Loop through our posts and create a PostCard for each one */}
-            {posts.map((post) => (
+            {isLoading && <p>Loading posts...</p>}
+
+            {error && <p className="feed-error">{error}</p>}
+
+            {!isLoading && !error && posts.length === 0 && (
+                <p>No posts yet. Be the first to share something!</p>
+            )}
+
+            {!isLoading && !error && posts.map((post) => (
                 <PostCard
                     key={post._id}
                     id={post._id}
@@ -135,6 +210,9 @@ function Feed({ user }) {
                     comments={post.comments}
                     onAddComment={handleAddComment}
                     currentUserId={currentUserId}
+                    isOwner={post.userId === currentUserId}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
                 />
             ))}
 
@@ -142,5 +220,4 @@ function Feed({ user }) {
     )
 }
 
-// Export Feed so App.jsx can use it
 export default Feed

@@ -36,3 +36,326 @@
   padding: 30px 20px;
   border-left: 1px solid #dbdbdb;
 }
+
+
+/* Individual Instagram post card */
+.post-card {
+  max-width: 500px;
+  margin: 0 auto 30px;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: white;
+}
+
+/* Username header */
+.post-header {
+  padding: 14px;
+  border-bottom: 1px solid #efefef;
+}
+
+.post-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Post image */
+.post-image {
+  display: block;
+  width: 100%;
+  max-height: 550px;
+  object-fit: cover;
+}
+
+/* Like button and count */
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 5px;
+}
+
+.post-actions button {
+  border: none;
+  background: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.post-actions span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Caption */
+.post-content {
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Comments */
+.comments {
+  padding: 8px 14px 14px;
+}
+
+.comments h4 {
+  font-size: 13px;
+  color: #737373;
+  margin-bottom: 8px;
+}
+
+.comments p {
+  font-size: 13px;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+/* Comment input area */
+.comment-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.comment-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #dbdbdb;
+  border-radius: 6px;
+  outline: none;
+}
+
+.comment-input input:focus {
+  border-color: #999;
+}
+
+.comment-input button {
+  border: none;
+  background: none;
+  color: #0095f6;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+/* Authentication page */
+.auth {
+  width: 350px;
+  margin: 80px auto;
+  padding: 35px 30px;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Authentication heading */
+.auth h2 {
+  text-align: center;
+  font-family: cursive;
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+/* Authentication input fields */
+.auth input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dbdbdb;
+  border-radius: 5px;
+  background-color: #fafafa;
+  font-size: 14px;
+  outline: none;
+}
+
+/* Input focus effect */
+.auth input:focus {
+  border-color: #999;
+}
+
+/* Main authentication button */
+.auth > button {
+  padding: 11px;
+  border: none;
+  border-radius: 6px;
+  background-color: #0095f6;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Main button hover effect */
+.auth > button:hover {
+  background-color: #1877f2;
+}
+
+/* Account switching text */
+.auth p {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* Account switching button */
+.auth p button {
+  border: none;
+  background: none;
+  color: #0095f6;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+
+/* Authentication success and error messages */
+.auth-message {
+  padding: 10px;
+  border-radius: 5px;
+  background-color: #f0f9f0;
+  color: #237a35;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Loading and disabled buttons */
+.auth button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* Feed loading and empty states */
+.feed > p {
+  text-align: center;
+  color: #737373;
+  font-size: 14px;
+  margin: 20px 0;
+}
+
+/* Feed error message */
+.feed .feed-error {
+  color: #d93025;
+  background-color: #fce8e6;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+
+/* Profile page layout */
+.profile {
+  padding: 40px;
+  min-width: 0;
+}
+
+/* Profile username */
+.profile h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+/* Profile account information */
+.profile > p {
+  font-size: 14px;
+  color: #737373;
+  margin-bottom: 12px;
+}
+
+/* My Posts heading */
+.profile h3 {
+  font-size: 18px;
+  margin: 30px 0 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #dbdbdb;
+}
+
+/* Profile post grid */
+.profile {
+  display: block;
+}
+
+.profile-post {
+  display: inline-block;
+  width: 31%;
+  margin: 1%;
+  vertical-align: top;
+}
+
+.profile-post img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.profile-post p {
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+/* Mobile profile spacing */
+@media (max-width: 600px) {
+  .profile {
+    padding: 20px 12px;
+  }
+
+  .profile-post {
+    width: 47%;
+    margin: 1%;
+  }
+}
+
+
+/* Align username and post management buttons */
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Arrange Edit and Delete buttons */
+.post-management {
+  display: flex;
+  gap: 8px;
+}
+
+/* Shared button styling */
+.post-management button {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+/* Edit button */
+.post-management button:first-child {
+  background-color: #e7f3ff;
+  color: #1877f2;
+}
+
+.post-management button:first-child:hover {
+  background-color: #cfe5ff;
+}
+
+/* Delete button */
+.post-management button:last-child {
+  background-color: #feecec;
+  color: #d93025;
+}
+
+.post-management button:last-child:hover {
+  background-color: #fbd5d5;
+}
+
+/* Small hover animation */
+.post-management button:hover {
+  transform: translateY(-1px);
+}
